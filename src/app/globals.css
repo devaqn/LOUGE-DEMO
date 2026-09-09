@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* ============================================================
+   LOUNGE MUSIC PE — design tokens
+
+   Tirado da identidade real da casa: fundo preto, wordmark
+   serifado dourado, flyers em preto/vermelho/dourado.
+
+   O peso vem dos flyers deles, nao do logo: as artes de evento
+   sao VERMELHO e preto, e o dourado aparece no wordmark. Entao:
+
+   1. VERMELHO E ACAO. Comprar, setor escolhido, destaque de
+      lote. E a energia da festa.
+   2. OURO E O PRECIOSO. Wordmark, preco, camarote, aniversario.
+      Pouco, e sempre valendo alguma coisa.
+   3. ESGOTADO E CINZA, nao vermelho. Se indisponibilidade fosse
+      vermelha, o "ESGOTADO" de um setor competiria com o
+      "COMPRAR" do outro, na mesma tela, com a mesma cor.
+   4. VERDE E VERMELHO PLENOS SO EXISTEM NA PORTA. No site
+      seriam ruido; no scanner sao a resposta inteira, lida de
+      longe, com a fila andando.
+
+   Rampas completas de proposito: no Tailwind v4 a classe de um
+   token que nao existe simplesmente NAO e gerada -- sem erro e
+   sem aviso -- e a borda cai no padrao do preflight, que e
+   `currentColor`. Em texto claro sobre fundo quase preto, isso
+   desenha moldura BRANCA exatamente onde se queria discricao.
+============================================================ */
+@theme {
+  /* Superficies -- do fundo da pagina ate o card elevado */
+  --color-noite-1000: #050506;
+  --color-noite-950: #08080a;
+  --color-noite-900: #0e0e11;
+  --color-noite-850: #131317;
+  --color-noite-800: #1a1a1f;
+  --color-noite-700: #26262d;
+  --color-noite-600: #3a3a44;
+
+  /* Texto */
+  --color-noite-500: #5a5a66;
+  --color-noite-400: #7e7e8c;
+  --color-noite-300: #a8a8b4;
+  --color-noite-200: #cfcfd6;
+  --color-noite-100: #e8e8ec;
+  --color-noite-50: #fafafa;
+
+  /* Ouro -- acento unico: wordmark, preco, CTA */
+  --color-ouro-900: #3d2f10;
+  --color-ouro-800: #5c4718;
+  --color-ouro-700: #8a6c24;
+  --color-ouro-600: #ab8734;
+  --color-ouro-500: #c8a24a;
+  --color-ouro-400: #d9b969;
+  --color-ouro-300: #e7ce8f;
+  --color-ouro-200: #f0e0b7;
+
+  /* Rubi -- esgotado, cancelado, perigo. Vem dos flyers deles. */
+  --color-rubi-900: #3a0a0d;
+  --color-rubi-800: #5c1013;
+  --color-rubi-700: #7d1719;
+  --color-rubi-600: #a11f21;
+  --color-rubi-500: #c62b2b;
+  --color-rubi-400: #e04b48;
+  --color-rubi-300: #f27b76;
+
+  /* Porta -- so o scanner usa. Contraste alto, lido a um metro. */
+  --color-porta-verde: #12a150;
+  --color-porta-verde-fundo: #052e18;
+  --color-porta-vermelho: #d92020;
+  --color-porta-vermelho-fundo: #3d0708;
+  --color-porta-ambar: #d99000;
+  --color-porta-ambar-fundo: #3d2900;
+
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-card: 10px;
+  --radius-pill: 999px;
+
+  --animate-rise: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pulso: pulso 2s ease-in-out infinite;
+  --animate-varre: varre 2.4s linear infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pulso {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+/* Linha que percorre o visor da camera -- a unica animacao da
+   portaria, e existe para dizer "esta lendo", nao para enfeitar. */
+@keyframes varre {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+@layer base {
+  html {
+    background: var(--color-noite-1000);
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-noite-1000);
+    color: var(--color-noite-100);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-ouro-500);
+    color: var(--color-noite-1000);
+  }
+  /* O foco precisa aparecer sobre fundo quase preto: outline
+     dourado em vez do azul do navegador. */
+  :focus-visible {
+    outline: 2px solid var(--color-ouro-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Wordmark e titulos de evento: serifada de alto contraste com
+     entrelinha curta. O padding-top existe porque com
+     `background-clip: text` o acento de A-agudo fica ACIMA da
+     caixa de fundo e sai sem tinta nenhuma. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
+    padding-top: 0.12em;
+    margin-top: -0.12em;
+  }
+
+  .ouro-texto {
+    background: linear-gradient(
+      100deg,
+      var(--color-ouro-600) 0%,
+      var(--color-ouro-200) 42%,
+      var(--color-ouro-500) 72%,
+      var(--color-ouro-300) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .rotulo {
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--color-noite-400);
+  }
+
+  .fio-rubi {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-rubi-800) 18%,
+      var(--color-rubi-500) 50%,
+      var(--color-rubi-800) 82%,
+      transparent
+    );
+    height: 1px;
+  }
+
+  .fio-ouro {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-ouro-700) 18%,
+      var(--color-ouro-400) 50%,
+      var(--color-ouro-700) 82%,
+      transparent
+    );
+    height: 1px;
+  }
+
+  .cartao {
+    background: var(--color-noite-900);
+    border: 1px solid var(--color-noite-800);
+    border-radius: var(--radius-card);
+  }
+}
+
+/* Movimento reduzido: corte dirigido. Caem os lacos decorativos,
+   ficam as transicoes curtas de cor e opacidade -- zerar tudo
+   cumpre a preferencia mas deixa a interface morta, sem nem
+   retorno de hover. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

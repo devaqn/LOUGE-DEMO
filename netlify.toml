@@ -1,0 +1,11 @@
+# Sem este arquivo o Netlify publica uma pasta estatica e devolve 404 em
+# todas as rotas: o runtime do Next precisa ser declarado.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "22"
