@@ -11,6 +11,26 @@ npm run dev
 
 Deixe três abas abertas: `/` , `/admin` (senha `lounge`) e `/porta` (PIN `1234`).
 
+### Se for mostrar a portaria no celular dele
+
+A câmera **só abre em `https://`**. No notebook, `localhost` já conta como
+seguro; no celular pela rede local (`http://192.168...`) **a câmera não liga**.
+
+```bash
+npm run dev:demo
+```
+
+```bash
+npx localtunnel --port 3000
+```
+
+O `dev:demo` liga a tarja "não é o site oficial" e bloqueia buscadores — o
+site usa o nome, a logo e os flyers reais da casa, e um endereço público sem
+aviso é indistinguível do site verdadeiro.
+
+**Teste o túnel antes**, não na frente dele: na primeira vez o localtunnel
+pede para confirmar um aviso na tela.
+
 O ingresso que você comprar de teste sai com o selo **🎂 ANIVERSARIANTE** se
 a data de nascimento que você digitar cair na semana do evento — vale mostrar.
 Se puder, abra a `/porta` no **celular** — é o que ela é de verdade.
@@ -177,3 +197,17 @@ Se ele fizer as contas na hora, deixe. O número dele vai ser maior que o seu.
   pergunte quantas pessoas entram por festa e faça a conta na frente dele.
 - **Não deixe a `/versao-1` aparecer.** É a home antiga, guardada só para
   comparação.
+- **Não abra um túnel público sem o `npm run dev:demo`.** Sem a tarja, o site
+  fica indistinguível do oficial para quem chegar nele por fora.
+
+---
+
+## Se algo der errado no meio
+
+| O que aconteceu | O que fazer na hora |
+|---|---|
+| A câmera não abre no celular | Está em `http`. Use o túnel, ou leia pela webcam do notebook em `localhost` |
+| O QR demora a ler | Aumente o brilho da tela que mostra o ingresso |
+| Os dados ficaram bagunçados dos testes | `Ctrl+C`, `npm run resetar`, `npm run dev` |
+| Alguma tela ficou preta | Aguarde 3 segundos — a rede de segurança das animações revela sozinha |
+| Deu erro no checkout | Confira se não passou de 8 compras em 10 min do mesmo IP (é o limite) |

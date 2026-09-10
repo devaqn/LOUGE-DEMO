@@ -1,4 +1,5 @@
 import { dataLonga } from "@/components/evento/CartaoEvento";
+import { relevanteParaPortaria } from "@/lib/agora";
 import { getDb } from "@/lib/db";
 import { codigoLegivel } from "@/lib/qr";
 
@@ -9,10 +10,9 @@ export default async function Portaria() {
   const db = getDb();
   const eventos = await db.eventos.listarPublicados();
 
-  const agora = Date.now();
   const evento =
     eventos
-      .filter((e) => Date.parse(e.fim) > agora - 12 * 60 * 60 * 1000)
+      .filter((e) => relevanteParaPortaria(e.fim))
       .sort((a, b) => a.inicio.localeCompare(b.inicio))[0] ?? null;
 
   if (!evento) return <p className="text-noite-400">Nenhum evento ativo.</p>;

@@ -90,6 +90,147 @@ export async function definirStatusAction(
 }
 
 // ------------------------------------------------------------
+// Cadastro de evento
+// ------------------------------------------------------------
+
+/** Um lote enviado pelo formulario, antes de virar dado. */
+const loteSchema = z.object({
+  nome: z.string().trim().min(1, "Todo lote precisa de nome."),
+  preco: z.number().min(0, "Preço não pode ser negativo."),
+  capacidade: z.number().int().min(1, "Capacidade do lote precisa ser ao menos 1."),
+});
+
+const setorSchema = z.object({
+  nome: z.string().trim().min(1, "Todo setor precisa de nome."),
+  capacidade: z.number().int().min(1),
+  exigeDocumento: z.boolean(),
+  lotes: z.array(loteSchema).min(1, "Cada setor precisa de ao menos um lote."),
+});
+
+const eventoSchema = z.object({
+  nome: z.string().trim().min(3, "Informe o nome do evento."),
+  subtitulo: z.string().trim().nullable(),
+  inicio: z.string().min(10, "Informe a data e a hora de início."),
+  fim: z.string().min(10, "Informe a data e a hora de término."),
+  capacidadeCasa: z.number().int().min(1, "Informe a lotação da casa."),
+  atracoes: z.array(z.string().trim().min(1)),
+  descricao: z.string().trim().nullable(),
+  setores: z.array(setorSchema).min(1, "Cadastre ao menos um setor."),
+});
+
+/** Cabe num flyer de casa de show com folga; acima disso a pagina do
+ *  evento fica pesada no 4G de quem veio do Instagram. */
+const LIMITE_FLYER = 4 * 1024 * 1024;
+
+export async function criarEventoAction(
+  _anterior: Resultado | null,
+  dados: FormData,
+): Promise<Resultado> {
+  try {
+    await exigirSessao();
+
+    const bruto = String(dados.get("payload") ?? "");
+    let json: unknown;
+    try {
+      json = JSON.parse(bruto);
+    } catch {
+      return { ok: false, erro: "Formulário inválido." };
+    }
+
+    const lido = eventoSchema.safeParse(json);
+    if (!lido.success) {
+      return { ok: false, erro: lido.error.issues[0]?.message ?? "Dados inválidos." };
+    }
+    const e = lido.data;
+
+    if (Date.parse(e.fim) <= Date.parse(e.inicio)) {
+      return { ok: false, erro: "O término precisa ser depois do início." };
+    }
+
+    // A soma dos setores pode passar da lotacao (e assim que pista e
+    // camarote sao montados), mas nenhum setor sozinho pode passar --
+    // isso seria erro de digitacao, nao decisao.
+    for (const setor of e.setores) {
+      if (setor.capacidade > e.capacidadeCasa) {
+        return {
+          ok: false,
+          erro: `${setor.nome} tem capacidade maior que a casa inteira.`,
+        };
+      }
+      const somaLotes = setor.lotes.reduce((s, l) => s + l.capacidade, 0);
+      if (somaLotes > setor.capacidade) {
+        return {
+          ok: false,
+          erro: `Os lotes de ${setor.nome} somam ${somaLotes}, mais que a capacidade do setor (${setor.capacidade}).`,
+        };
+      }
+    }
+
+    const db = getDb();
+
+    // O flyer entra antes do evento: se o upload falhar, nao fica um
+    // evento pela metade no banco esperando uma imagem que nunca veio.
+    let flyerUrl: string | null = null;
+    const arquivo = dados.get("flyer");
+    if (arquivo instanceof File && arquivo.size > 0) {
+      if (!arquivo.type.startsWith("image/")) {
+        return { ok: false, erro: "O flyer precisa ser uma imagem." };
+      }
+      if (arquivo.size > LIMITE_FLYER) {
+        return { ok: false, erro: "O flyer precisa ter menos de 4 MB." };
+      }
+      const chave = await db.arquivos.put(
+        "flyers",
+        arquivo.name,
+        Buffer.from(await arquivo.arrayBuffer()),
+      );
+      flyerUrl = db.arquivos.publicUrl(chave);
+    }
+
+    // A venda abre agora e fecha quando a festa comeca. Lote com
+    // janela propria e refinamento que a casa nao usa hoje -- o que
+    // vira o lote e a cota esgotar.
+    const abre = new Date().toISOString();
+
+    const evento = await db.eventos.criar(
+      {
+        nome: e.nome,
+        subtitulo: e.subtitulo || null,
+        inicio: e.inicio,
+        fim: e.fim,
+        capacidadeCasa: e.capacidadeCasa,
+        atracoes: e.atracoes,
+        descricao: e.descricao || null,
+        flyerUrl,
+      },
+      e.setores.map((setor) => ({
+        nome: setor.nome,
+        capacidade: setor.capacidade,
+        exigeDocumento: setor.exigeDocumento,
+        lotes: setor.lotes.map((l) => ({
+          nome: l.nome,
+          precoCentavos: Math.round(l.preco * 100),
+          capacidade: l.capacidade,
+          inicio: abre,
+          fim: e.inicio,
+        })),
+      })),
+    );
+
+    revalidarTudo();
+    return {
+      ok: true,
+      // Nasce como rascunho: publicar e um segundo clique, de
+      // proposito. Evento novo aparecendo na home antes de a arte e o
+      // preco estarem conferidos e o erro que nao da para desfazer.
+      mensagem: `"${evento.nome}" criado como rascunho. Confira e publique.`,
+    };
+  } catch (err) {
+    return { ok: false, erro: mensagemDe(err) };
+  }
+}
+
+// ------------------------------------------------------------
 // Remarcacao e cancelamento -- a dor de hoje
 // ------------------------------------------------------------
 
@@ -109,13 +250,22 @@ export async function remarcarAction(
     });
     if (!lido.success) return { ok: false, erro: "Escolha as duas datas." };
 
-    const { movidos, destino } = await remarcar(lido.data.origem, lido.data.destino);
+    const r = await remarcar(lido.data.origem, lido.data.destino);
     revalidarTudo();
+
+    const data = new Date(r.destino.inicio).toLocaleDateString("pt-BR");
+    const aviso =
+      r.avisados > 0
+        ? ` ${r.avisados} pessoa(s) avisadas por e-mail.`
+        : r.avisosFalharam > 0
+          ? " Nenhum e-mail saiu — configure o RESEND_API_KEY e avise a mão."
+          : "";
+
     return {
       ok: true,
-      mensagem: `${movidos} ingresso(s) transferidos para ${new Date(
-        destino.inicio,
-      ).toLocaleDateString("pt-BR")}. Os QR Codes continuam os mesmos.`,
+      mensagem:
+        `${r.movidos} ingresso(s) transferidos para ${data}. ` +
+        `Os QR Codes continuam os mesmos.${aviso}`,
     };
   } catch (err) {
     return { ok: false, erro: mensagemDe(err) };

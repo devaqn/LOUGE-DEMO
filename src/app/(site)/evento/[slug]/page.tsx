@@ -20,9 +20,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const evento = await getDb().eventos.porSlug(slug);
   if (!evento) return { title: "Evento não encontrado" };
+
+  const descricao =
+    `${dataLonga(evento.inicio)} no ${CASA.nome}` +
+    (evento.atracoes.length ? ` · ${evento.atracoes.join(", ")}` : "");
+
+  // O link do evento vai circular no WhatsApp e no story do Instagram.
+  // Sem imagem de preview ele chega como um retangulo cinza; com o
+  // flyer, chega como o cartaz que a pessoa ja viu no feed. Para uma
+  // casa de show, essa miniatura E a propaganda.
+  const imagem = evento.flyerUrl ?? "/logo-lounge.jpeg";
+
   return {
     title: evento.nome,
-    description: `${dataLonga(evento.inicio)} no ${CASA.nome}. ${evento.atracoes.join(", ")}`,
+    description: descricao,
+    openGraph: {
+      type: "website",
+      title: `${evento.nome} — ${CASA.nome}`,
+      description: descricao,
+      images: [{ url: imagem, width: 800, height: 800, alt: `Flyer de ${evento.nome}` }],
+      locale: "pt_BR",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${evento.nome} — ${CASA.nome}`,
+      description: descricao,
+      images: [imagem],
+    },
   };
 }
 

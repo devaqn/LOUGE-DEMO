@@ -1,6 +1,7 @@
 import { CartaoEvento } from "@/components/evento/CartaoEvento";
 import { Abertura, WordmarkAnimado } from "@/components/fx/Abertura";
 import { Revelar, RevelarLista } from "@/components/fx/Revelar";
+import { aindaVaiAcontecer } from "@/lib/agora";
 import { CASA, linkWhatsApp } from "@/lib/casa";
 import { getDb } from "@/lib/db";
 
@@ -19,8 +20,7 @@ export default async function Versao1() {
   const db = getDb();
   const eventos = await db.eventos.listarPublicados();
 
-  const agora = Date.now();
-  const proximos = eventos.filter((e) => Date.parse(e.fim) > agora);
+  const proximos = eventos.filter((e) => aindaVaiAcontecer(e.fim));
 
   const comSetores = await Promise.all(
     proximos.map(async (evento) => ({

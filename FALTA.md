@@ -26,11 +26,13 @@ para 262 mil seguidores" sem descobrir surpresa no meio.
 | Remarcação e cancelamento em massa | **pronto** |
 | Driver Supabase + `schema.sql` | **pronto** |
 | 35 testes automatizados verdes | **pronto** |
+| 36 verificações de segurança, nenhuma falhando | **pronto** |
+| Lint, tipos e build verdes | **pronto** |
 | **Credenciais (Supabase, Mercado Pago, e-mail, segredos)** | **pendente** |
-| **E-mail de entrega do ingresso** | **pendente** |
+| E-mail de entrega + aviso de remarcação | **pronto** · falta só a chave |
 | **Capacidade real da casa** | **pendente** |
 | Flyers reais dos eventos | **na demo, sim** · trocar por upload da casa |
-| **Cadastro de evento pelo painel** | **pendente** |
+| Cadastro de evento pelo painel, com upload de flyer | **pronto** |
 | **PINs reais dos operadores da portaria** | **pendente** |
 | **Teste com os cartões de teste do Mercado Pago** | **pendente** |
 
@@ -62,23 +64,33 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ---
 
-## 2. E-mail de entrega — o único pedaço de código que falta
+## 2. E-mail — o código está pronto, falta a chave
 
-Hoje o ingresso é entregue pela **página** (`/ingresso/[id]`), que funciona e é
-o que a pessoa usa na porta. O que não existe ainda é o **e-mail automático**
-com esse link.
+`src/lib/email.ts` manda dois e-mails, os dois em HTML com a identidade da
+casa:
 
-Por que importa: quem fecha a aba depois de pagar fica sem o link. A tela
-manda guardar, e existe a busca por CPF + e-mail em `/meus-ingressos`, mas
-e-mail é o que evita a mensagem no WhatsApp — que é justamente o problema
-que o sistema veio resolver.
+| Quando | O que vai |
+|---|---|
+| Venda aprovada | Link do ingresso, códigos, setor, valor e as regras da porta |
+| Evento remarcado | Data nova e o aviso de que **o mesmo QR continua valendo** |
 
-**O que fazer:** criar `src/lib/email.ts` com Resend e chamar em
-`concluirVenda()` (`src/lib/emissao.ts`), dentro de um `try/catch` que
-**nunca derruba a venda** — falha de e-mail não pode desfazer um pagamento
-aprovado.
+Duas decisões que valem registrar:
 
-Estimativa: 2 a 3 horas.
+- **Nunca derruba a venda.** O envio é a última coisa de `concluirVenda()`,
+  dentro de `try/catch`. Se o Resend estiver fora do ar, a pessoa já tem o
+  ingresso na página — e o webhook do Mercado Pago não pode receber 500 por
+  causa disso, senão reenvia o evento e tenta emitir de novo.
+- **O QR não vai no corpo do e-mail**, vai o link. Imagem embutida cai em spam,
+  e a página precisa ser aberta mesmo: é ela que mostra "JÁ UTILIZADO" depois
+  da entrada e a data nova depois de uma remarcação. Um QR congelado dentro do
+  e-mail não saberia de nada disso.
+
+O aviso de remarcação sai **em lotes de 50**, porque o Resend limita envios por
+segundo e uma rajada de 300 volta com 429.
+
+**Falta só:** `RESEND_API_KEY` e um domínio verificado. Sem a chave o sistema
+funciona igual e o painel avisa: *"Nenhum e-mail saiu — configure o
+RESEND_API_KEY e avise a mão."*
 
 ---
 
@@ -120,18 +132,33 @@ cadastrado antes da arte ficar pronta.
 
 ---
 
-## 4. Cadastro de evento pelo painel
+## 4. Cadastro de evento pelo painel — pronto
 
-Hoje os eventos vêm semeados. Criar e editar evento pelo `/admin/eventos`
-ainda não está implementado — a tela lista e mostra números, mas não cria.
+`/admin/eventos/novo` cria evento com setores, lotes e upload de flyer.
 
-Enquanto isso não existe, evento novo entra editando `src/lib/db/seed.ts`
-(desenvolvimento) ou por SQL no Supabase (produção).
+O formulário **não nasce em branco**: vem com o modelo da casa montado —
+FRONT e CAMAROTE OPEN BAR, dois lotes cada, com os preços praticados. Toda
+festa tem a mesma estrutura, então o que muda de verdade (nome, data, line-up,
+preço) fica no topo. Formulário em branco obrigaria a remontar setor e lote
+toda sexta, e é aí que aparece o erro de digitação que vende camarote pelo
+preço da pista.
 
-**O que falta:** formulário de evento com setores, lotes e upload de flyer,
-chamando `db.eventos.criar()`, que já está pronto e funciona nos dois drivers.
+Outras decisões:
 
-Estimativa: 6 a 8 horas.
+- **A data padrão é o próximo sábado, 22h às 04h30** — o padrão da casa.
+  Calculada no servidor, no fuso de Recife: se fosse no navegador, o valor
+  renderizado no servidor (que roda em UTC) e o do cliente divergiriam e o
+  campo abriria com a data errada.
+- **Nasce como rascunho.** Publicar é um segundo clique, e o rascunho não
+  aparece na home nem na URL do evento (404). Evento novo indo ao ar antes de
+  a arte e o preço serem conferidos é o erro que não dá para desfazer.
+- **Valida antes de gravar:** término depois do início, setor não maior que a
+  casa, e lotes que não somem mais que a capacidade do setor.
+- **O flyer entra antes do evento.** Se o upload falhar, não fica um evento
+  pela metade no banco esperando uma imagem que nunca veio.
+
+Ainda **não existe edição** de evento já criado — para corrigir preço ou data
+de um evento no ar, é pelo banco. É o próximo item natural.
 
 ---
 
@@ -229,3 +256,31 @@ Rodado de verdade, com o driver local e o checkout simulado:
 | Webhook sem assinatura | **401** |
 | Payload do QR | **45 caracteres** (lê de primeira na fila) |
 | `npx tsc --noEmit` · `npx vitest run` | verdes · **35 testes** |
+
+---
+
+## 8. Segurança — o que foi testado
+
+36 verificações, nenhuma falhando. O detalhe está em
+**[PRODUCAO.md](PRODUCAO.md)**; o resumo do que **não** dá para fazer:
+
+| Tentativa | Resultado |
+|---|---|
+| Abrir qualquer tela do painel sem sessão | 307 → login |
+| Forjar o cookie de admin com outro segredo | recusado |
+| Esticar a validade de um cookie legítimo | recusado — a expiração faz parte do que é assinado |
+| Usar a sessão da **porta** para abrir o **painel** | recusado |
+| Usar a sessão do **painel** como operador de porta | recusado |
+| Ler a lista de ingressos sem PIN | 401 |
+| Abrir o ingresso de outra pessoa por id adivinhado | 404 — o id é UUID v4 |
+| Recuperar ingresso só com o CPF | nada — exige CPF **e** e-mail |
+| Mandar o próprio preço no checkout | ignorado, cobra o preço do lote |
+| Quantidade negativa, zero ou absurda | 400 |
+| Inventar um código de ingresso na portaria | não vira entrada |
+| Força bruta no PIN de 4 dígitos | bloqueado por origem |
+| Varredura de ingressos por CPF | bloqueada por origem |
+| Webhook sem assinatura ou com assinatura falsa | 401 |
+
+**O que o roster leva para o celular do segurança:** código, nome, setor,
+status e se é aniversariante. **Não leva CPF, e-mail nem WhatsApp** — o
+aparelho fica com um terceirizado, na rua, a noite inteira.

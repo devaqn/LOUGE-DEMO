@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "./db";
+import { enviarIngresso } from "./email";
 import type { Ingresso, Pedido } from "./types";
 
 /* ============================================================
@@ -50,6 +51,24 @@ export async function concluirVenda(pedidoId: string): Promise<Emissao> {
     aprovadoEm: new Date().toISOString(),
     reservaId: null,
   });
+
+  // O e-mail e a ULTIMA coisa, e nunca derruba a venda. Se o Resend
+  // estiver fora do ar, a pessoa ja tem o ingresso na pagina -- e o
+  // webhook do Mercado Pago nao pode receber 500 por causa disso,
+  // senao ele reenvia o evento e tenta emitir de novo.
+  try {
+    const [evento, setores] = await Promise.all([
+      db.eventos.porId(pedido.eventoId),
+      db.eventos.setores(pedido.eventoId),
+    ]);
+    if (evento) {
+      const setor = setores.find((s) => s.id === pedido.setorId);
+      await enviarIngresso(atualizado, ingressos, evento, setor?.nome ?? "");
+    }
+  } catch {
+    // Entrega falhou; a venda esta feita. A pagina do ingresso e a
+    // busca por CPF continuam funcionando.
+  }
 
   return { pedido: atualizado, ingressos, jaEstavaFeito: false };
 }

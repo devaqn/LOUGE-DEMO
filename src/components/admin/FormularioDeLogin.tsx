@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Image from "next/image";
 import { useFormStatus } from "react-dom";
 import { entrarAction, type Resultado } from "@/app/admin/actions";
 import { Wordmark } from "@/components/site/Wordmark";
@@ -17,8 +18,20 @@ export function FormularioDeLogin({
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6">
-      <Wordmark tamanho="sm" />
-      <p className="rotulo mt-2 text-[10px] text-noite-500">PAINEL DA CASA</p>
+      <div className="flex items-center gap-3">
+        <Image
+          src="/logo-lounge.jpeg"
+          alt="Lounge Music"
+          width={44}
+          height={44}
+          priority
+          className="size-11 rounded-full border border-noite-800 object-cover"
+        />
+        <div>
+          <Wordmark tamanho="sm" />
+          <p className="rotulo mt-1 text-[10px] text-noite-500">PAINEL DA CASA</p>
+        </div>
+      </div>
 
       <form action={acao} className="mt-8">
         <label className="block">

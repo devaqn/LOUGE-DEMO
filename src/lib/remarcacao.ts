@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "./db";
+import { avisarRemarcacao } from "./email";
 import { estornar } from "./mercadopago";
 import type { Evento } from "./types";
 
@@ -55,6 +56,8 @@ export async function calcularImpacto(eventoId: string): Promise<Impacto> {
 export interface ResultadoRemarcacao {
   movidos: number;
   destino: Evento;
+  avisados: number;
+  avisosFalharam: number;
 }
 
 /**
@@ -82,7 +85,27 @@ export async function remarcar(
   const movidos = await db.ingressos.transferir(origemId, destinoId);
   await db.eventos.ligarRemarcacao(origemId, destinoId);
 
-  return { movidos, destino };
+  // O aviso e o ponto inteiro da funcionalidade: transferir sem
+  // avisar so troca 261 mensagens no WhatsApp por 261 pessoas
+  // chegando na data errada. Um e-mail por comprador, sem repetir
+  // quem comprou duas vezes.
+  const pedidos = await db.pedidos.listar({ eventoId: origemId, status: "aprovado" });
+  const emails = [
+    ...new Set(
+      pedidos.map((p) => p.comprador.email.trim().toLowerCase()).filter(Boolean),
+    ),
+  ];
+  const aviso = await avisarRemarcacao(emails, origem, destino).catch(() => ({
+    enviados: 0,
+    falharam: emails.length,
+  }));
+
+  return {
+    movidos,
+    destino,
+    avisados: aviso.enviados,
+    avisosFalharam: aviso.falharam,
+  };
 }
 
 export interface ResultadoCancelamento {

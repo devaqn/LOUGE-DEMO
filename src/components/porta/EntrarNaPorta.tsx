@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Wordmark } from "@/components/site/Wordmark";
 
@@ -49,8 +50,21 @@ export function EntrarNaPorta() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xs flex-col items-center justify-center px-6">
-      <Wordmark tamanho="sm" />
-      <p className="rotulo mt-2 text-[10px] text-noite-500">PORTARIA</p>
+      {/* A marca grande aqui nao e enfeite: o operador abre esta tela
+          no escuro, no meio da fila, e precisa reconhecer num relance
+          que e o app certo. */}
+      <Image
+        src="/logo-lounge.jpeg"
+        alt="Lounge Music"
+        width={72}
+        height={72}
+        priority
+        className="size-18 rounded-full border border-noite-800 object-cover"
+      />
+      <div className="mt-4 flex flex-col items-center">
+        <Wordmark tamanho="sm" />
+        <p className="rotulo mt-2 text-[10px] text-noite-500">PORTARIA</p>
+      </div>
 
       <div className="mt-10 flex gap-3" aria-label="PIN do operador">
         {[0, 1, 2, 3].map((i) => (

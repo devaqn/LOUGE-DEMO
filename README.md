@@ -1,24 +1,58 @@
 <div align="center">
 
-# LOUNGE MUSIC PE — Ingressos
+<img src="public/logo-lounge.jpeg" alt="Lounge Music PE" width="88" height="88" style="border-radius:50%" />
 
-**Venda de ingresso com QR Code e validação na porta que funciona sem internet.**
+# Lounge Music PE · Ingressos
 
-Feito para uma casa de show que faz festa toda semana, tem 262 mil seguidores
-e hoje vende ingresso por WhatsApp, uma mensagem por vez.
+**Bilheteria própria com QR Code e validação de entrada que funciona sem internet.**
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000?style=flat-square&logo=next.js)
-![React](https://img.shields.io/badge/React-19-087ea4?style=flat-square&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript)
-![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?style=flat-square&logo=tailwindcss)
-![Mercado Pago](https://img.shields.io/badge/Mercado%20Pago-Checkout%20Pro-00b1ea?style=flat-square&logo=mercadopago)
-![Testes](https://img.shields.io/badge/testes-35%20verdes-1F8A50?style=flat-square)
+Sistema completo de venda de ingressos para casa de show: catálogo, pagamento
+por Pix, emissão automática de QR e leitura na portaria em modo offline.
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-087ea4?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ecf8e?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
+[![Mercado Pago](https://img.shields.io/badge/Mercado_Pago-Checkout_Pro-00b1ea?style=flat-square&logo=mercadopago&logoColor=white)](https://mercadopago.com.br)
+![Testes](https://img.shields.io/badge/testes-35_passando-1F8A50?style=flat-square)
+![Segurança](https://img.shields.io/badge/seguran%C3%A7a-36_verifica%C3%A7%C3%B5es-1F8A50?style=flat-square)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-privado-6b7280?style=flat-square)
 
 </div>
 
 ---
 
-## O problema real
+## Índice
+
+| | |
+|---|---|
+| [O problema](#o-problema) | Por que este sistema existe |
+| [Como funciona](#como-funciona) | O fluxo, ponta a ponta |
+| [Decisões de arquitetura](#decisões-de-arquitetura) | Concorrência, QR offline, estados da porta |
+| [A portaria](#a-portaria) | Como a entrada se organiza |
+| [Remarcação](#remarcação-e-cancelamento) | Transferir ou estornar em massa |
+| [Stack](#stack) | Tecnologias e por quê |
+| [Estrutura](#estrutura-do-projeto) | Mapa dos diretórios |
+| [Rodando](#rodando-localmente) | Subir em 2 comandos |
+| [Testes](#testes) | O que está coberto |
+| [Produção](#levar-para-produção) | Credenciais e publicação |
+| [Notas](#notas-de-implementação) | Armadilhas que custaram investigação |
+
+---
+
+## Estado do projeto
+
+| | |
+|---|---|
+| **Código** | Completo e testado — venda, pagamento, QR, portaria offline, painel, remarcação |
+| **Rodando** | `npm run dev` funciona sem nenhuma credencial (modo simulado) |
+| **Produção** | Falta **só credencial** — e dois números que a casa precisa informar |
+| **Detalhes** | [`FALTA.md`](FALTA.md) · [`PRODUCAO.md`](PRODUCAO.md) · [`CONFIGURAR.md`](CONFIGURAR.md) |
+
+---
+
+## O problema
 
 O Lounge Music vende ingresso por **dois caminhos que brigam entre si**:
 
@@ -38,7 +72,7 @@ uma pessoa por vez, no WhatsApp.
 
 ---
 
-## O que o sistema faz
+## Como funciona
 
 ```
    INSTAGRAM (262 mil)
@@ -63,11 +97,13 @@ uma pessoa por vez, no WhatsApp.
 | **Entrega** | QR na tela na hora, mais página própria por pedido |
 | **Porta** | PWA no celular do segurança, valida **offline** |
 | **Painel** | Lotação, faturamento, comissão de promoter, portaria ao vivo |
-| **Remarcação** | Transfere ou estorna todo mundo de uma vez |
+| **Remarcação** | Transfere ou estorna todo mundo de uma vez, e avisa por e-mail |
+| **Cadastro** | Evento com setores, lotes e flyer, no modelo da casa |
+| **E-mail** | Ingresso na compra · aviso automático quando a data muda |
 
 ---
 
-## As três decisões que sustentam o resto
+## Decisões de arquitetura
 
 ### 1. Reservar antes de cobrar
 
@@ -148,7 +184,7 @@ marca para conferência depois. **A fila não trava.**
 
 ---
 
-## Como a porta se organiza
+## A portaria
 
 1. Operador entra com **PIN próprio** — não a senha do painel. Quem fica na
    porta é terceirizado e passa a noite na rua com o celular na mão; se ele
@@ -169,7 +205,7 @@ marca para conferência depois. **A fila não trava.**
 
 ---
 
-## Remarcação — a dor de hoje
+## Remarcação e cancelamento
 
 ```
 evento:    rascunho → publicado → finalizado
@@ -221,7 +257,7 @@ lida de longe, com a fila andando.
 
 ---
 
-## Estrutura
+## Estrutura do projeto
 
 ```
 src/
@@ -229,7 +265,7 @@ src/
 │   ├── (site)/         home (cartaz), evento, checkout, ingresso, /p/[slug]
 │   ├── admin/
 │   │   ├── login/      fora da guarda, de propósito
-│   │   ├── (painel)/   vendas, eventos, portaria, promotores, cortesias, remarcar
+│   │   ├── (painel)/   vendas, eventos (com cadastro), portaria, promotores, cortesias, remarcar
 │   │   └── actions.ts  cada ação revalida a sessão por dentro
 │   ├── porta/          ⭐ PWA do scanner
 │   └── api/            checkout, webhook, porta/{login,roster,checkin,consultar}
@@ -240,14 +276,15 @@ src/
     ├── db/             interface + drivers local e supabase
     ├── qr.ts           ⭐ assina e confere (roda nos dois lados)
     ├── checkin.ts      ⭐ a decisão da porta, função pura
-    ├── remarcacao.ts   transferir e estornar em massa
+    ├── remarcacao.ts   transferir e estornar em massa, com aviso
+    ├── email.ts        entrega do ingresso e aviso de remarcação
     ├── emissao.ts      conclusão da venda, idempotente
     └── auth.ts         duas sessões: painel e porta
 ```
 
 ---
 
-## Rodando
+## Rodando localmente
 
 ```bash
 npm install
@@ -282,110 +319,80 @@ npm run build        # build de produção
 
 ---
 
-## Quanto cobrar por um projeto assim
+## Testes
 
-> Os números abaixo partem de **dados públicos** deles (preços do Outgo,
-> frequência semanal dos eventos, 262 mil seguidores) e de **uma estimativa
-> de público que precisa ser confirmada com a casa**. Confirme quantas
-> pessoas entram por festa antes de fechar qualquer modelo por percentual.
+```bash
+npx tsc --noEmit     # tipos, modo estrito
+npx vitest run       # 35 testes
+npm run build        # build de produção
+```
 
-### O tamanho da operação
+O que a suíte cobre — escolhida pelo que **dói se quebrar**, não por
+cobertura de linha:
 
-| Dado | Valor | Origem |
-|---|---|---|
-| Seguidores | 262 mil | Instagram |
-| Frequência | ~1 evento por semana | Histórico do Outgo |
-| Ingressos | FRONT R$ 50 · CAMAROTE R$ 120 | Página real do 18K |
-| Capacidade | ~800 (estimada) | **confirmar** |
-| Taxa que pagam hoje | **10%** no Outgo | R$ 5 sobre R$ 50 |
+| Arquivo | Testes | O que garante |
+|---|:---:|---|
+| `qr.test.ts` | 9 | Forja de assinatura, chave de outro evento, payload ≤ 50 caracteres, código nunca sequencial |
+| `estoque.test.ts` | 9 | Disputa pelo último lugar, compra de grupo que não cabe, reserva vencida, teto da casa cruzando setores |
+| `checkin.test.ts` | 12 | Os seis estados da porta, merge idempotente, relógio torto, leitura antiga chegando atrasada |
+| `remarcacao.test.ts` | 5 | Transferência em massa, setor preservado, **o mesmo QR continuar válido na data nova** |
 
-**Faturamento anual estimado em ingressos:**
+Verificações que exigem o sistema no ar (feitas com o servidor rodando):
 
-| Cenário | Público/festa | Ticket médio | Por festa | Ano (52) |
-|---|---:|---:|---:|---:|
-| Conservador | 350 | R$ 55 | R$ 19.250 | **R$ 1,0 mi** |
-| Provável | 500 | R$ 60 | R$ 30.000 | **R$ 1,56 mi** |
-| Casa cheia | 800 | R$ 60 | R$ 48.000 | **R$ 2,5 mi** |
+| | |
+|---|---|
+| Compra completa → 2 ingressos emitidos | 200 |
+| Menor de 18 · sem aceite · CPF inválido · e-mail inválido | 403 · 400 · 400 · 400 |
+| 6 pessoas disputando o último camarote | 1 × 200, 5 × 409 |
+| Lote esgotado | 409 informando o preço do lote seguinte |
+| Roster da portaria | 154 ingressos, **sem CPF nem e-mail** |
+| QR real decodificado pelo `@zxing/browser` | `LM1.…` · 45 caracteres |
+| Primeira leitura · segunda leitura | liberado · duplicado + incidente |
+| Remarcação pela interface | 261 ingressos transferidos, QR preservado |
+| Portaria e webhook sem credencial | 401 · painel sem sessão → 307 |
 
-No cenário provável, **os 10% do Outgo custariam R$ 156 mil por ano**. É por
-isso que eles empurram tudo para o WhatsApp — e é por isso que o argumento
-comercial aqui é forte sem precisar de exagero.
+E 36 verificações de controle de acesso — cookie forjado, validade esticada,
+escalada entre as duas sessões, ingresso alheio, manipulação de preço, força
+bruta no PIN. Nenhuma passou. A lista completa está em
+[`PRODUCAO.md`](PRODUCAO.md).
 
-### O argumento honesto sobre taxa
+---
 
-Cuidado com a palavra "sem taxa": **com Mercado Pago existe taxa**, só que
-muito menor.
+## Levar para produção
 
-| Meio | Taxa aproximada |
-|---|---:|
-| Outgo (hoje) | **10%** |
-| Mercado Pago — Pix | ~0,99% |
-| Mercado Pago — cartão à vista | ~4,98% |
-| Mistura realista (80% Pix / 20% cartão) | **~1,8%** |
+O código está completo; falta configuração. Três documentos cobrem o caminho:
 
-O argumento verdadeiro é **"1,8% em vez de 10%"** — cinco vezes menos, com
-venda automática. Isso é mais forte que "sem taxa", e não vira discussão
-constrangedora depois que eles virem o extrato.
+| Documento | Para quê |
+|---|---|
+| [`PRODUCAO.md`](PRODUCAO.md) | **O passo a passo completo**, do zero até vendendo |
+| [`CONFIGURAR.md`](CONFIGURAR.md) | Cada credencial, tela por tela, escrito para quem não programa |
+| [`FALTA.md`](FALTA.md) | O que ainda não existe, com estimativa, e o risco residual assumido |
 
-### Os quatro modelos
+**O código está completo.** O que falta para vender de verdade é
+credencial — mais a lotação real da casa e os PINs dos operadores.
 
-**A · Projeto fechado — R$ 14.000 a R$ 18.000**
+Resumo do que é obrigatório:
 
-Entrega única, código do cliente. É o preço de um sistema com pagamento,
-emissão de QR, PWA offline, painel e controle de concorrência — não de um
-site institucional. Agência cobraria R$ 35 mil a R$ 70 mil pelo mesmo escopo.
+```bash
+# 1. Gere o segredo que assina sessões e códigos de ingresso
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
-*Bom quando:* a casa quer resolver de uma vez e não quer vínculo mensal.
-*Ruim quando:* você fica sem receita recorrente numa operação que gera
-demanda toda semana.
+```
+APP_SECRET=<o valor gerado acima>
+ADMIN_PASSWORD=<senha do painel>
+NEXT_PUBLIC_SITE_URL=https://seu-dominio.com.br
+NEXT_PUBLIC_SUPABASE_URL=...
+SUPABASE_SERVICE_ROLE_KEY=...
+MP_ACCESS_TOKEN=...
+MP_WEBHOOK_SECRET=...
+```
 
-**B · Entrada + mensalidade — R$ 6.000 + R$ 900/mês**
+> **`APP_SECRET` é bloqueante.** O app se recusa a subir em produção sem ele —
+> de propósito. Com o valor de desenvolvimento, qualquer pessoa que leu o
+> código forja um ingresso válido e entra de graça.
 
-Ano 1: R$ 16.800. Ano 2 em diante: R$ 10.800/ano.
-A mensalidade cobre hospedagem, suporte e cadastro dos eventos semanais.
-
-*Bom quando:* a casa faz festa toda semana e vai te chamar de qualquer jeito.
-
-**C · Percentual por ingresso — 1,5% a 2%**
-
-No cenário provável (R$ 1,56 mi/ano), 2% = **R$ 31.200/ano** para você, e a
-casa **economiza R$ 125 mil** contra o Outgo.
-
-*Bom quando:* você acredita no volume e quer teto alto.
-*Ruim quando:* o volume real for menor que o estimado — e você já terá feito
-o trabalho todo.
-
-**D · Híbrido — R$ 5.000 + 1,5% (recomendado)**
-
-Ano 1 no cenário provável: R$ 5.000 + R$ 23.400 = **R$ 28.400**.
-Anos seguintes: ~R$ 23.400/ano sem trabalho novo.
-
-É o que alinha os dois lados: a entrada paga a construção, o percentual só
-cresce se a casa crescer, e **1,5% ao lado dos 10% do Outgo se vende sozinho**.
-O painel deixa a conta auditável, o que tira a desconfiança que normalmente
-mata esse modelo.
-
-### O que sai do seu bolso por mês
-
-| Item | Custo |
-|---|---:|
-| Supabase Pro (acima do free) | ~R$ 140 |
-| Netlify | R$ 0 a ~R$ 105 |
-| Domínio | ~R$ 40/ano |
-| **Total** | **~R$ 150 a R$ 250/mês** |
-
-Embuta isso na mensalidade ou no percentual — não absorva.
-
-### Como eu abriria a conversa
-
-Não comece pelo preço. Comece pelo **cancelamento do 18K**, que é o que eles
-falaram no áudio: mostre a tela de remarcação transferindo os ingressos com
-um clique, e o QR antigo continuando válido.
-
-Depois mostre a conta: *"vocês pagam 10% no Outgo ou atendem no WhatsApp um
-por um. Aqui é 1,5% e ninguém atende ninguém."*
-
-O roteiro completo de 5 minutos está em **[DEMONSTRACAO.md](DEMONSTRACAO.md)**.
+Depois, rode `supabase/schema.sql` uma vez no SQL Editor. É idempotente.
 
 ---
 

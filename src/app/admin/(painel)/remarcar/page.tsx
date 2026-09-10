@@ -1,4 +1,5 @@
 import { Remarcar } from "@/components/admin/Remarcar";
+import { aindaVaiAcontecer } from "@/lib/agora";
 import { getDb } from "@/lib/db";
 import { calcularImpacto } from "@/lib/remarcacao";
 
@@ -31,7 +32,7 @@ export default async function PaginaRemarcar() {
     <Remarcar
       // So faz sentido remarcar o que tem gente dentro.
       eventos={comImpacto.filter((e) => e.ingressos > 0)}
-      destinos={candidatos.filter((e) => Date.parse(e.fim) > Date.now())}
+      destinos={candidatos.filter((e) => aindaVaiAcontecer(e.fim))}
     />
   );
 }

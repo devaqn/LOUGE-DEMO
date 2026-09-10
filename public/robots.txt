@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /porta
-Disallow: /admin
-Disallow: /ingresso
-Disallow: /checkout
-Disallow: /api

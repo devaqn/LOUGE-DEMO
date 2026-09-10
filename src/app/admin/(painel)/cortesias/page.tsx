@@ -1,5 +1,6 @@
 import { EmitirCortesia } from "@/components/admin/EmitirCortesia";
 import { dataLonga } from "@/components/evento/CartaoEvento";
+import { aindaVaiAcontecer } from "@/lib/agora";
 import { getDb } from "@/lib/db";
 import { codigoLegivel } from "@/lib/qr";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function Cortesias() {
   const db = getDb();
   const eventos = (await db.eventos.listarPublicados()).filter(
-    (e) => Date.parse(e.fim) > Date.now(),
+    (e) => aindaVaiAcontecer(e.fim),
   );
 
   const opcoes = await Promise.all(

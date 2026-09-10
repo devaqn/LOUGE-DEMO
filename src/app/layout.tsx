@@ -30,6 +30,14 @@ export const metadata: Metadata = {
   },
   description: `${CASA.chamada}. Ingressos oficiais, entrega na hora por QR Code.`,
   metadataBase: new URL(CASA.url),
+  openGraph: {
+    type: "website",
+    siteName: CASA.nome,
+    title: `${CASA.nome} — Ingressos`,
+    description: `${CASA.chamada}. Ingresso direto com a casa, sem taxa de plataforma.`,
+    images: [{ url: "/logo-lounge.jpeg", width: 800, height: 800 }],
+    locale: "pt_BR",
+  },
 };
 
 export const viewport: Viewport = {

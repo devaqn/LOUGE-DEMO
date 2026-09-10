@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Leitor } from "./Leitor";
+import { useRede } from "./useRede";
 import { agoraCorrigido, decidir, desvioDoRelogio, type Decisao } from "@/lib/checkin";
 import { codigoLegivel } from "@/lib/qr";
 import {
@@ -40,7 +41,8 @@ export function Portaria({
   const [carregando, setCarregando] = useState(false);
   const [decisao, setDecisao] = useState<Decisao | null>(null);
   const [pendentes, setPendentes] = useState(0);
-  const [online, setOnline] = useState(true);
+  // Vem do navegador, nao do estado do React -- ver `useRede.ts`.
+  const online = useRede();
   const [busca, setBusca] = useState("");
   const [mostrarBusca, setMostrarBusca] = useState(false);
   const desvio = useRef(0);
@@ -115,22 +117,14 @@ export function Portaria({
     })();
   }, []);
 
+  // Sobe a fila assim que o sinal volta. E o que encurta a janela em
+  // que uma duplicata offline passa despercebida -- quanto antes o
+  // servidor souber das leituras, antes o incidente aparece no painel.
   useEffect(() => {
-    const mudou = () => setOnline(navigator.onLine);
-    mudou();
-    window.addEventListener("online", mudou);
-    window.addEventListener("offline", mudou);
-    return () => {
-      window.removeEventListener("online", mudou);
-      window.removeEventListener("offline", mudou);
-    };
-  }, []);
-
-  // Sobe a fila no primeiro sinal que aparecer -- e o que encurta a
-  // janela em que uma duplicata offline passa despercebida.
-  useEffect(() => {
-    if (online) void sincronizar();
-  }, [online, sincronizar]);
+    const voltou = () => void sincronizar();
+    window.addEventListener("online", voltou);
+    return () => window.removeEventListener("online", voltou);
+  }, [sincronizar]);
 
   useEffect(() => {
     if (!roster) return;

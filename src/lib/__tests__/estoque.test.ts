@@ -22,14 +22,12 @@ type Driver = typeof import("@/lib/db/local").bancoLocal;
 let db: Driver;
 let loteFront: string;
 let loteCamarote: string;
-let eventoId: string;
 
 beforeAll(async () => {
   ({ bancoLocal: db } = await import("@/lib/db/local"));
 
   const eventos = await db.eventos.listarPublicados();
   const evento = eventos.find((e) => e.nome === "ANIVERSÁRIO DA 18K")!;
-  eventoId = evento.id;
 
   const aVenda = await db.eventos.aVenda(evento.id);
   loteFront = aVenda.find((s) => s.setor.nome === "FRONT")!.lote!.id;

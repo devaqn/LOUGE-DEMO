@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { dataLonga } from "@/components/evento/CartaoEvento";
+import { aindaVaiAcontecer } from "@/lib/agora";
 import { CASA } from "@/lib/casa";
 import { getDb } from "@/lib/db";
 import { reais } from "@/lib/utils";
@@ -10,10 +11,9 @@ export default async function Vendas() {
   const db = getDb();
   const eventos = await db.eventos.listarTodos();
 
-  const agora = Date.now();
   const proximo =
     eventos
-      .filter((e) => e.status === "publicado" && Date.parse(e.fim) > agora)
+      .filter((e) => e.status === "publicado" && aindaVaiAcontecer(e.fim))
       .sort((a, b) => a.inicio.localeCompare(b.inicio))[0] ?? null;
 
   if (!proximo) {

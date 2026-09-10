@@ -4,6 +4,7 @@ import { LinhaDeEvento } from "@/components/evento/LinhaDeEvento";
 import { Cartaz } from "@/components/fx/Cartaz";
 import { RevelarLista } from "@/components/fx/Revelar";
 import { Esteira } from "@/components/site/Esteira";
+import { aindaVaiAcontecer } from "@/lib/agora";
 import { CASA } from "@/lib/casa";
 import { getDb } from "@/lib/db";
 import { reais } from "@/lib/utils";
@@ -26,8 +27,7 @@ export default async function Home() {
   const db = getDb();
   const eventos = await db.eventos.listarPublicados();
 
-  const agora = Date.now();
-  const proximos = eventos.filter((e) => Date.parse(e.fim) > agora);
+  const proximos = eventos.filter((e) => aindaVaiAcontecer(e.fim));
 
   const comSetores = await Promise.all(
     proximos.map(async (evento) => ({

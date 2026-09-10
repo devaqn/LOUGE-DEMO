@@ -12,7 +12,7 @@
 ============================================================ */
 
 const CACHE = "porta-v1";
-const CASCO = ["/porta", "/manifest.json", "/icone.svg"];
+const CASCO = ["/porta", "/manifest.json", "/logo-lounge.jpeg"];
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil(

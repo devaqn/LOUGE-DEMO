@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CASA, linkWhatsApp } from "@/lib/casa";
 import { Wordmark } from "./Wordmark";
@@ -7,7 +8,16 @@ export function Rodape() {
     <footer className="mt-24 border-t border-noite-800 bg-noite-950">
       <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:grid-cols-3">
         <div>
-          <Wordmark tamanho="sm" />
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo-lounge.jpeg"
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 rounded-full border border-noite-800 object-cover"
+            />
+            <Wordmark tamanho="sm" />
+          </div>
           <p className="mt-3 text-sm text-noite-400">{CASA.chamada}</p>
         </div>
 

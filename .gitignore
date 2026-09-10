@@ -11,3 +11,6 @@ next-env.d.ts
 *.tsbuildinfo
 .data
 public/uploads
+
+# Uso interno: numeros de negociacao nao vao para o repositorio
+PRECIFICACAO.md
