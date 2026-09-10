@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { operadorAtual } from "@/lib/auth";
+import { faltaConfigurar } from "@/lib/segredo";
 import { getDb } from "@/lib/db";
 
 /**
@@ -14,6 +15,11 @@ import { getDb } from "@/lib/db";
  * desvio de relogio.
  */
 export async function GET(request: Request) {
+  const pendente = faltaConfigurar();
+  if (pendente) {
+    return NextResponse.json({ erro: pendente }, { status: 503 });
+  }
+
   if (!(await operadorAtual())) {
     return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
   }

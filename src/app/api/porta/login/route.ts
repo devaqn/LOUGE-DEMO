@@ -2,11 +2,17 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { entrarNaPorta } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { faltaConfigurar } from "@/lib/segredo";
 import { limitar, origem } from "@/lib/rate-limit";
 
 const schema = z.object({ pin: z.string().min(4).max(8) });
 
 export async function POST(request: Request) {
+  const pendente = faltaConfigurar();
+  if (pendente) {
+    return NextResponse.json({ erro: pendente }, { status: 503 });
+  }
+
   // PIN de 4 digitos so tem 10.000 combinacoes: sem limite, um script
   // descobre qualquer um em segundos.
   const limite = limitar(`porta:${origem(request)}`, {

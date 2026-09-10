@@ -14,3 +14,6 @@ public/uploads
 
 # Uso interno: numeros de negociacao nao vao para o repositorio
 PRECIFICACAO.md
+
+# Saida do build local do Netlify
+.netlify

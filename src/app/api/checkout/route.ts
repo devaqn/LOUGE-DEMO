@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { concluirVenda } from "@/lib/emissao";
 import { criarPreferencia, explicarFalha, mercadoPagoConfigurado } from "@/lib/mercadopago";
+import { faltaConfigurar } from "@/lib/segredo";
 import { limitar, origem } from "@/lib/rate-limit";
 import { cpfValido } from "@/lib/utils";
 import { IDADE_MINIMA } from "@/lib/types";
@@ -34,6 +35,14 @@ function idade(nascimento: string, referencia: Date): number {
 }
 
 export async function POST(request: Request) {
+  // Antes de qualquer coisa: sem APP_SECRET nao da para assinar o
+  // codigo do ingresso, e a venda terminaria estourando no meio.
+  // Melhor recusar com um texto que diz o que falta.
+  const pendente = faltaConfigurar();
+  if (pendente) {
+    return NextResponse.json({ erro: pendente }, { status: 503 });
+  }
+
   const limite = limitar(`checkout:${origem(request)}`, {
     limite: 8,
     janelaMs: 10 * 60 * 1000,

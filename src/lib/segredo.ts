@@ -34,7 +34,31 @@ export function segredoMestre(): string {
 /** O painel avisa em tela quando esta rodando com o segredo de
  *  desenvolvimento, para ninguem publicar sem perceber. */
 export function usandoSegredoDeDesenvolvimento(): boolean {
-  return segredoMestre() === PADRAO_DEV;
+  return !faltaConfigurar() && segredoMestre() === PADRAO_DEV;
+}
+
+/**
+ * O que impede esta instalacao de funcionar, em uma frase.
+ *
+ * `segredoMestre()` LANCA em producao sem `APP_SECRET`, e isso e
+ * proposital -- assinar ingresso com um segredo publicado no
+ * repositorio seria pior. Mas uma excecao solta no meio da rota
+ * devolve resposta VAZIA: quem publicou ve o site de pe, tenta
+ * comprar, e nao acontece nada. Sem mensagem, sem pista.
+ *
+ * Entao as rotas perguntam aqui primeiro e respondem com um texto
+ * que diz o que fazer.
+ */
+export function faltaConfigurar(): string | null {
+  if (process.env.NODE_ENV !== "production") return null;
+  const valor = process.env.APP_SECRET;
+  if (!valor || valor.length < 16) {
+    return (
+      "Esta instalação ainda não foi configurada: falta a variável APP_SECRET. " +
+      "Veja CONFIGURAR.md."
+    );
+  }
+  return null;
 }
 
 export function senhaDoPainel(): string {

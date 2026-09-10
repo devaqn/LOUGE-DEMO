@@ -1,11 +1,27 @@
-# Sem este arquivo o Netlify publica uma pasta estatica e devolve 404 em
-# todas as rotas: o runtime do Next precisa ser declarado.
+# ============================================================
+# Netlify
+#
+# Sem este arquivo o Netlify publica uma pasta estatica e devolve
+# 404 em todas as rotas: o runtime do Next precisa ser declarado.
+#
+# Se a interface do Netlify disser que nao reconheceu o framework,
+# ignore: o que vale sao estas linhas, nao a deteccao automatica.
+# Basta apontar o repositorio e publicar.
+# ============================================================
+
 [build]
   command = "npm run build"
+  # O runtime do Next monta a funcao de servidor a partir daqui.
   publish = ".next"
 
 [[plugins]]
+  # Ele injeta NEXT_PRIVATE_STANDALONE=true antes do build, e e isso
+  # que faz o Next gerar `.next/standalone`. Sem esse diretorio o
+  # plugin falha com "publish directory does not contain expected
+  # Next.js build output".
   package = "@netlify/plugin-nextjs"
 
 [build.environment]
+  # Piso real do projeto: `crypto.subtle`, que assina o codigo de
+  # cada ingresso, exige Node 20.9+.
   NODE_VERSION = "22"

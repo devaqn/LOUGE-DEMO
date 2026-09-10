@@ -154,6 +154,62 @@ mas medir é diferente de supor.
 
 ---
 
+## Netlify — o que eu verifiquei, e o que confunde
+
+Rodei o build **do próprio Netlify** aqui (`netlify build`, o mesmo pipeline
+da produção). Resultado: **completa com sucesso**, empacota a função de
+servidor e gera os 38 MB de saída. O projeto está correto.
+
+### Se a interface disser que não reconheceu o framework
+
+**Ignore.** A detecção automática do Netlify é um palpite para preencher os
+campos na tela; quem manda é o `netlify.toml`, que já está no repositório com
+comando, diretório de publicação e o runtime do Next declarados.
+
+Ao conectar o repositório, se os campos vierem vazios, **deixe vazios** e
+publique. O `netlify.toml` sobrescreve.
+
+### O que faz o build falhar de verdade
+
+| Sintoma no log | Causa |
+|---|---|
+| `publish directory does not contain expected Next.js build output` | Faltou `.next/standalone`. É o runtime do Next que gera, injetando `NEXT_PRIVATE_STANDALONE=true`. Se o plugin não rodou, o `netlify.toml` não foi lido — confira se está na **raiz** do repositório |
+| `plugin-nextjs@5 requires Next.js version >=13.5.0` | Versão do Next. Aqui é 16.3.0, passa |
+| 404 em todas as rotas | O `netlify.toml` não subiu, e o Netlify publicou `.next` como pasta estática |
+
+### ⚠️ O ponto que pega todo mundo
+
+**Publicar no Netlify sem credencial NÃO dá um site demonstrável.**
+
+O sistema é feito para falhar em vez de fingir. Em produção:
+
+| Sem | O que acontece |
+|---|---|
+| `APP_SECRET` | Home e páginas de evento abrem normalmente. Painel, portaria e página do ingresso mostram **"Loja não configurada"**, e comprar devolve **503** com o texto dizendo o que falta |
+| `MP_ACCESS_TOKEN` | Comprar devolve **503 · "O pagamento ainda não foi configurado nesta loja."** O modo simulado é **bloqueado em produção** de propósito: venda falsa num site no ar seria pior que venda nenhuma |
+| Supabase | O disco do Netlify é somente-leitura. O catálogo aparece (servido da memória), mas gravar pedido recusa antes de cobrar |
+
+Verifiquei os três casos rodando o build de produção aqui.
+
+**Conclusão prática:**
+
+> **Netlify não é onde você demonstra — é onde entra no ar.**
+> Para mostrar a compra e o QR funcionando, use `npm run dev` no notebook, ou
+> `npm run dev:demo` mais um túnel se precisar do celular. Ali o modo simulado
+> está liberado e o fluxo inteiro funciona sem credencial nenhuma.
+
+### Ordem certa para publicar
+
+1. Conectar o repositório no Netlify (ignore a detecção)
+2. **Antes do primeiro deploy**, colar as variáveis (Etapa 2 e 4 abaixo)
+3. Publicar
+4. Conferir que o aviso amarelo de credenciais **sumiu** do `/admin`
+
+Publicar primeiro e configurar depois funciona, mas o primeiro deploy vai
+parecer quebrado — e é fácil confundir isso com erro de build.
+
+---
+
 ## Parte 3 — O passo a passo
 
 ### Etapa 0 · Antes de falar com a casa · 30 min

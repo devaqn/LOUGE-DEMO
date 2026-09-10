@@ -52,5 +52,8 @@
     "typescript": "^5",
     "vitest": "^3.2.4",
     "cross-env": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

@@ -7,7 +7,7 @@ import { dataLonga } from "@/components/evento/CartaoEvento";
 import { CASA } from "@/lib/casa";
 import { getDb } from "@/lib/db";
 import { chaveDoEvento, montarPayload } from "@/lib/qr";
-import { segredoMestre } from "@/lib/segredo";
+import { faltaConfigurar, segredoMestre } from "@/lib/segredo";
 
 export const metadata = { title: "Seu ingresso", robots: { index: false } };
 
@@ -21,6 +21,13 @@ export default async function PaginaDoIngresso({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Sem APP_SECRET nao da para derivar a chave que assina o codigo.
+  // Um aviso e melhor que uma tela em branco com stack trace no log.
+  const pendente = faltaConfigurar();
+  if (pendente) {
+    return <Aviso titulo="Loja não configurada">{pendente}</Aviso>;
+  }
 
   const db = getDb();
   // O id do pedido e um UUID v4 -- 122 bits de entropia. Ninguem

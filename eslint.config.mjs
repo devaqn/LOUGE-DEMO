@@ -8,6 +8,11 @@ const config = [
       ".next/**",
       "node_modules/**",
       ".data/**",
+      // Saida do build do Netlify: contem uma copia do app e um
+      // node_modules inteiro. Sem ignorar, um `netlify build` local
+      // faz o lint varrer dezenas de milhares de arquivos de
+      // terceiros e o resultado deixa de significar qualquer coisa.
+      ".netlify/**",
       // Service worker: roda fora do bundle, com globais proprios
       // (self, caches, clients) que o parser do app nao conhece.
       "public/sw.js",

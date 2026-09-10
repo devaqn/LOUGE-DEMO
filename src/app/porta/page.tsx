@@ -3,10 +3,21 @@ import { EntrarNaPorta } from "@/components/porta/EntrarNaPorta";
 import { operadorAtual } from "@/lib/auth";
 import { relevanteParaPortaria } from "@/lib/agora";
 import { getDb } from "@/lib/db";
+import { faltaConfigurar } from "@/lib/segredo";
 
 export const dynamic = "force-dynamic";
 
 export default async function PaginaDaPorta() {
+  const pendente = faltaConfigurar();
+  if (pendente) {
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-xs flex-col justify-center px-6 text-center">
+        <h1 className="display text-xl text-noite-100">Não configurado</h1>
+        <p className="mt-3 text-sm leading-relaxed text-noite-400">{pendente}</p>
+      </div>
+    );
+  }
+
   const operador = await operadorAtual();
   if (!operador) return <EntrarNaPorta />;
 
