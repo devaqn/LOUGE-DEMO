@@ -17,3 +17,6 @@ PRECIFICACAO.md
 
 # Saida do build local do Netlify
 .netlify
+
+# Resto do build local do Netlify (edge functions rodam em Deno)
+deno.lock
