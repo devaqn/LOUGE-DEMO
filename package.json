@@ -11,7 +11,8 @@
     "test": "vitest run",
     "dev:demo": "cross-env NEXT_PUBLIC_DEMO=1 next dev",
     "verificar": "tsc --noEmit && eslint . && vitest run && next build",
-    "resetar": "node -e \"require('node:fs').rmSync('.data',{recursive:true,force:true});console.log('Banco resetado. Rode npm run dev.')\""
+    "resetar": "node -e \"require('node:fs').rmSync('.data',{recursive:true,force:true});console.log('Banco resetado. Rode npm run dev.')\"",
+    "semear:supabase": "node scripts/semear-supabase.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

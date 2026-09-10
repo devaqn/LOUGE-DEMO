@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { concluirVenda } from "@/lib/emissao";
 import { criarPreferencia, explicarFalha, mercadoPagoConfigurado } from "@/lib/mercadopago";
+import { modoDemonstracao } from "@/components/site/TarjaDemonstracao";
 import { faltaConfigurar } from "@/lib/segredo";
 import { limitar, origem } from "@/lib/rate-limit";
 import { cpfValido } from "@/lib/utils";
@@ -175,16 +176,28 @@ export async function POST(request: Request) {
     aniversariante,
   });
 
-  // MODO SIMULADO -- so fora de producao.
+  // MODO SIMULADO.
   //
   // Sem credencial do Mercado Pago, aprova na hora e emite o QR de
   // verdade. E o que permite demonstrar o fluxo inteiro (compra ->
   // ingresso -> porta) antes de existir conta em lugar nenhum.
+  //
+  // Fica liberado em desenvolvimento e no MODO DEMONSTRACAO. Um site
+  // publicado sem a tarja nunca simula venda: aprovar uma compra que
+  // nao existe, num endereco que parece o oficial, e pior que nao
+  // vender -- a pessoa sai achando que tem ingresso.
+  //
+  // Com a tarja ligada o contrato e outro: a tela inteira diz que
+  // nada ali e real, e simular e justamente o que se quer mostrar.
   if (!mercadoPagoConfigurado()) {
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV === "production" && !modoDemonstracao()) {
       await db.estoque.liberar(reservaId);
       return NextResponse.json(
-        { erro: "O pagamento ainda não foi configurado nesta loja." },
+        {
+          erro:
+            "O pagamento ainda não foi configurado nesta loja. " +
+            "Se isto é uma demonstração, publique com NEXT_PUBLIC_DEMO=1.",
+        },
         { status: 503 },
       );
     }

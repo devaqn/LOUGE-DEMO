@@ -198,10 +198,88 @@ Verifiquei os três casos rodando o build de produção aqui.
 > `npm run dev:demo` mais um túnel se precisar do celular. Ali o modo simulado
 > está liberado e o fluxo inteiro funciona sem credencial nenhuma.
 
-### Ordem certa para publicar
+### "Site not found" é outra coisa
+
+Se a página do Netlify disser **"Site not found · Looks like you followed a
+broken link"**, isso **não é erro de build**. É o Netlify dizendo que não
+existe site nenhum naquele endereço — o deploy nunca foi criado, ou o site
+tem outro nome.
+
+Confira em **app.netlify.com** qual é o subdomínio real do seu site (Netlify
+gera algo como `fanciful-cupcake-a1b2.netlify.app`) e mude em
+**Site configuration → Change site name** para o nome que você quer.
+
+---
+
+## Deixar a demonstração no ar — 25 minutos
+
+Este é o caminho para mandar um link que a casa abre do celular dela, sem
+você estar junto.
+
+### 1 · Supabase — obrigatório, mesmo para demonstração
+
+O disco do Netlify é somente-leitura **e** cada requisição pode cair numa
+instância diferente. Um pedido gravado na memória some antes de a pessoa
+abrir o ingresso. Não tem como fugir: precisa de banco.
+
+- Criar projeto (região São Paulo) e rodar `supabase/schema.sql`
+- Copiar as três chaves — [`CONFIGURAR.md`](CONFIGURAR.md), etapa 1
+
+### 2 · Levar o catálogo para lá
+
+O `schema.sql` cria as tabelas **vazias**. Sem este passo, o site sobe
+dizendo "sem data marcada".
+
+```bash
+npm run dev
+```
+
+Abra `http://localhost:3000` uma vez (é o que semeia), pare o servidor, e:
+
+```bash
+npm run semear:supabase
+```
+
+Ele empurra o **mesmo** catálogo que você viu no notebook — não é uma
+segunda semente que pode divergir.
+
+### 3 · Variáveis no Netlify
+
+```
+APP_SECRET=<node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
+ADMIN_PASSWORD=<uma senha de verdade>
+NEXT_PUBLIC_SITE_URL=https://SEU-SITE.netlify.app
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+NEXT_PUBLIC_DEMO=1
+```
+
+`NEXT_PUBLIC_DEMO=1` é o que faz a demonstração funcionar publicada:
+
+- liga a tarja **"não é o site oficial e nenhuma compra aqui é real"**
+- bloqueia buscadores
+- **libera o checkout simulado** — sem ele, comprar devolve 503, porque um
+  site publicado sem a tarja nunca finge uma venda
+
+### 4 · Publicar e conferir
+
+- [ ] A home mostra os eventos com os flyers
+- [ ] Comprar leva ao QR
+- [ ] `/porta` pede PIN e a câmera abre (agora é https de verdade)
+- [ ] `/admin` entra com a senha nova, sem o aviso amarelo
+
+### Quando fechar contrato
+
+Tire o `NEXT_PUBLIC_DEMO`, configure o Mercado Pago e o Resend. Aí a venda
+passa a ser real e a tarja some.
+
+---
+
+### Ordem certa para publicar em produção
 
 1. Conectar o repositório no Netlify (ignore a detecção)
-2. **Antes do primeiro deploy**, colar as variáveis (Etapa 2 e 4 abaixo)
+2. **Antes do primeiro deploy**, colar as variáveis
 3. Publicar
 4. Conferir que o aviso amarelo de credenciais **sumiu** do `/admin`
 
