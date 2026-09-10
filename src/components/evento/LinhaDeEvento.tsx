@@ -1,13 +1,8 @@
 import Link from "next/link";
 import { Flyer } from "./Flyer";
+import { diaDaSemanaCurto, diaDoMes, mesCurto } from "@/lib/data";
 import { reais } from "@/lib/utils";
 import type { Evento, SetorAVenda } from "@/lib/types";
-
-const DIAS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
-const MESES = [
-  "JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
-  "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
-];
 
 /* ============================================================
    Uma data da agenda.
@@ -25,7 +20,6 @@ export function LinhaDeEvento({
   evento: Evento;
   setores: SetorAVenda[];
 }) {
-  const d = new Date(evento.inicio);
   const comPreco = setores.filter((s) => s.lote);
   const menor = comPreco.length
     ? Math.min(...comPreco.map((s) => s.lote!.precoCentavos))
@@ -55,13 +49,13 @@ export function LinhaDeEvento({
 
       <div className="w-12 shrink-0 sm:w-14">
         <p className="display text-3xl leading-none text-noite-50 sm:text-4xl">
-          {String(d.getDate()).padStart(2, "0")}
+          {diaDoMes(evento.inicio)}
         </p>
         <p className="mt-0.5 text-[10px] font-bold tracking-[0.16em] text-rubi-500">
-          {MESES[d.getMonth()]}
+          {mesCurto(evento.inicio)}
         </p>
         <p className="text-[10px] tracking-[0.16em] text-noite-600">
-          {DIAS[d.getDay()]}
+          {diaDaSemanaCurto(evento.inicio)}
         </p>
       </div>
 

@@ -1,4 +1,5 @@
 import { dataLonga } from "@/components/evento/CartaoEvento";
+import { hora } from "@/lib/data";
 import { relevanteParaPortaria } from "@/lib/agora";
 import { getDb } from "@/lib/db";
 import { codigoLegivel } from "@/lib/qr";
@@ -121,7 +122,7 @@ export default async function Portaria() {
                 <ul className="mt-2 space-y-1">
                   {inc.leituras.map((l) => (
                     <li key={l.id} className="text-xs text-noite-400">
-                      {new Date(l.lidoEm).toLocaleTimeString("pt-BR")} ·{" "}
+                      {hora(l.lidoEm)} ·{" "}
                       {l.dispositivo} ·{" "}
                       <span
                         className={
@@ -164,10 +165,7 @@ export default async function Portaria() {
                     </p>
                   </div>
                   <span className="shrink-0 text-xs tabular-nums text-noite-400">
-                    {new Date(c.lidoEm).toLocaleTimeString("pt-BR", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+{hora(c.lidoEm)}
                   </span>
                 </div>
               );

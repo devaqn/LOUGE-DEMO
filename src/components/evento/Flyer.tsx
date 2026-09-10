@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { diaDoMes, mesCurto } from "@/lib/data";
 
 /* ============================================================
    A arte do evento.
@@ -12,11 +13,6 @@ import Image from "next/image";
    cinza escrito "sem imagem" seria pior que nao ter nada -- numa
    casa de show, o flyer E o produto.
 ============================================================ */
-
-const MESES = [
-  "JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
-  "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
-];
 
 export function Flyer({
   url,
@@ -37,7 +33,6 @@ export function Flyer({
   const arredondamento = tamanho === "linha" ? "rounded-md" : "rounded-card";
 
   if (!url) {
-    const d = new Date(inicio);
     return (
       <div
         className={`flex aspect-square shrink-0 flex-col items-center justify-center border border-noite-800 bg-noite-950 ${arredondamento} ${className}`}
@@ -47,10 +42,10 @@ export function Flyer({
             tamanho === "linha" ? "text-2xl" : "text-6xl"
           }`}
         >
-          {String(d.getDate()).padStart(2, "0")}
+          {diaDoMes(inicio)}
         </span>
         <span className="mt-1 text-[10px] font-bold tracking-[0.2em] text-rubi-500">
-          {MESES[d.getMonth()]}
+          {mesCurto(inicio)}
         </span>
       </div>
     );

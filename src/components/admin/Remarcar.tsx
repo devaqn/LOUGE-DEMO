@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { cancelarAction, remarcarAction, type Resultado } from "@/app/admin/actions";
+import { dataCurta } from "@/lib/data";
 import { reais } from "@/lib/utils";
 import type { Evento } from "@/lib/types";
 
@@ -84,7 +85,7 @@ export function Remarcar({
           {eventos.map((e) => (
             <option key={e.evento.id} value={e.evento.id}>
               {e.evento.nome} —{" "}
-              {new Date(e.evento.inicio).toLocaleDateString("pt-BR")}
+              {dataCurta(e.evento.inicio)}
             </option>
           ))}
         </select>
@@ -124,7 +125,7 @@ export function Remarcar({
               <option value="">escolha a nova data…</option>
               {opcoesDeDestino.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.nome} — {new Date(d.inicio).toLocaleDateString("pt-BR")}
+                  {d.nome} — {dataCurta(d.inicio)}
                 </option>
               ))}
             </select>

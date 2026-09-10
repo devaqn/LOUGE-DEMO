@@ -2,7 +2,7 @@ import { Flyer } from "@/components/evento/Flyer";
 import { codigoLegivel } from "@/lib/qr";
 import { reais } from "@/lib/utils";
 import type { Evento, Ingresso } from "@/lib/types";
-import { dataLonga, hora } from "@/components/evento/CartaoEvento";
+import { dataLonga, hora } from "@/lib/data";
 
 /* ============================================================
    O ingresso na tela.

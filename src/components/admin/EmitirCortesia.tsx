@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { emitirCortesiaAction, type Resultado } from "@/app/admin/actions";
+import { dataCurta } from "@/lib/data";
 import type { Evento } from "@/lib/types";
 
 interface Opcao {
@@ -44,7 +45,7 @@ export function EmitirCortesia({ opcoes }: { opcoes: Opcao[] }) {
             {opcoes.map((o) => (
               <option key={o.evento.id} value={o.evento.id}>
                 {o.evento.nome} —{" "}
-                {new Date(o.evento.inicio).toLocaleDateString("pt-BR")}
+                {dataCurta(o.evento.inicio)}
               </option>
             ))}
           </select>

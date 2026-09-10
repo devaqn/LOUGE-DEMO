@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CASA, linkWhatsApp } from "@/lib/casa";
+import { dataLonga } from "@/lib/data";
 import { cpfMascara } from "@/lib/utils";
 
 interface Achado {
@@ -112,11 +113,7 @@ export function BuscarIngressos() {
                   <div className="min-w-0">
                     <p className="truncate font-bold text-noite-100">{a.evento}</p>
                     <p className="text-xs text-noite-500">
-                      {a.inicio &&
-                        new Date(a.inicio).toLocaleDateString("pt-BR", {
-                          day: "2-digit",
-                          month: "long",
-                        })}{" "}
+{a.inicio && dataLonga(a.inicio)}{" "}
                       · {a.quantidade} ingresso(s)
                     </p>
                   </div>

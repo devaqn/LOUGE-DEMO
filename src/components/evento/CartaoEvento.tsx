@@ -1,24 +1,12 @@
 import Link from "next/link";
+import { dataLonga, diaDoMes, hora, mesCurto } from "@/lib/data";
 import { reais } from "@/lib/utils";
 import type { Evento, SetorAVenda } from "@/lib/types";
 
-const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const MESES = [
-  "jan", "fev", "mar", "abr", "mai", "jun",
-  "jul", "ago", "set", "out", "nov", "dez",
-];
-
-export function dataLonga(iso: string): string {
-  const d = new Date(iso);
-  return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
-}
-
-export function hora(iso: string): string {
-  return new Date(iso).toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+// Formatacao de data vive em `lib/data.ts`, sempre no fuso da casa.
+// Re-exportado daqui porque meia duzia de telas ja importavam por
+// este caminho.
+export { dataLonga, hora } from "@/lib/data";
 
 export function CartaoEvento({
   evento,
@@ -27,7 +15,6 @@ export function CartaoEvento({
   evento: Evento;
   setores: SetorAVenda[];
 }) {
-  const d = new Date(evento.inicio);
   const comPreco = setores.filter((s) => s.lote);
   const menor = comPreco.length
     ? Math.min(...comPreco.map((s) => s.lote!.precoCentavos))
@@ -44,10 +31,10 @@ export function CartaoEvento({
           nao entra pelo painel. */}
       <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-md border border-noite-800 bg-noite-1000 py-3">
         <span className="display text-3xl leading-none text-ouro-400">
-          {String(d.getDate()).padStart(2, "0")}
+          {diaDoMes(evento.inicio)}
         </span>
         <span className="rotulo mt-1 text-[10px] tracking-[0.2em] text-noite-400">
-          {MESES[d.getMonth()]}
+          {mesCurto(evento.inicio).toLowerCase()}
         </span>
       </div>
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import { CASA } from "./casa";
+import { dataPorExtenso } from "./data";
 import { codigoLegivel } from "./qr";
 import { reais } from "./utils";
 import type { Evento, Ingresso, Pedido } from "./types";
@@ -79,20 +80,6 @@ interface Dados {
   evento: Evento;
   setorNome: string;
   link: string;
-}
-
-const DIAS = [
-  "Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado",
-];
-const MESES = [
-  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
-];
-
-function dataPorExtenso(iso: string): string {
-  const d = new Date(iso);
-  const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} · ${hora}`;
 }
 
 /** Escapa o que veio do comprador. O nome dele entra no HTML do

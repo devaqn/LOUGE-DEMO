@@ -5,6 +5,7 @@ import { Cartaz } from "@/components/fx/Cartaz";
 import { RevelarLista } from "@/components/fx/Revelar";
 import { Esteira } from "@/components/site/Esteira";
 import { aindaVaiAcontecer } from "@/lib/agora";
+import { diaDaSemanaLongo, diaDoMes, horaCurta, mesLongo } from "@/lib/data";
 import { CASA } from "@/lib/casa";
 import { getDb } from "@/lib/db";
 import { reais } from "@/lib/utils";
@@ -14,14 +15,6 @@ import { reais } from "@/lib/utils";
 // banco a cada visita, e o contador de restantes nunca fica mais de
 // 30 s velho.
 export const revalidate = 30;
-
-const DIAS = [
-  "DOMINGO", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO",
-];
-const MESES = [
-  "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
-  "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO",
-];
 
 export default async function Home() {
   const db = getDb();
@@ -51,7 +44,6 @@ export default async function Home() {
     );
   }
 
-  const d = new Date(capa.evento.inicio);
   const comPreco = capa.setores.filter((s) => s.lote);
   const menor = comPreco.length
     ? Math.min(...comPreco.map((s) => s.lote!.precoCentavos))
@@ -105,14 +97,14 @@ export default async function Home() {
               className="mt-5 flex items-end gap-4"
             >
               <span className="display text-[4.5rem] leading-[0.82] text-noite-50 sm:text-[6.5rem]">
-                {String(d.getDate()).padStart(2, "0")}
+                {diaDoMes(capa.evento.inicio)}
               </span>
               <div className="pb-2 sm:pb-4">
                 <p className="display text-2xl leading-none text-ouro-400 sm:text-3xl">
-                  {MESES[d.getMonth()]}
+                  {mesLongo(capa.evento.inicio)}
                 </p>
                 <p className="mt-1.5 text-[11px] font-bold tracking-[0.28em] text-noite-400">
-                  {DIAS[d.getDay()]} · {d.getHours()}H
+                  {diaDaSemanaLongo(capa.evento.inicio)} · {horaCurta(capa.evento.inicio)}
                 </p>
               </div>
             </div>

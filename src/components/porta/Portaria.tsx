@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Leitor } from "./Leitor";
 import { useRede } from "./useRede";
 import { agoraCorrigido, decidir, desvioDoRelogio, type Decisao } from "@/lib/checkin";
+import { dataLonga, hora } from "@/lib/data";
 import { codigoLegivel } from "@/lib/qr";
 import {
   enfileirar,
@@ -232,11 +233,7 @@ export function Portaria({
             >
               <p className="font-bold text-noite-100">{e.nome}</p>
               <p className="mt-1 text-xs text-noite-500">
-                {new Date(e.inicio).toLocaleDateString("pt-BR", {
-                  weekday: "long",
-                  day: "2-digit",
-                  month: "long",
-                })}
+{dataLonga(e.inicio)}
               </p>
             </button>
           ))}
@@ -261,10 +258,7 @@ export function Portaria({
               unico jeito de ele desconfiar de um vermelho errado. */}
           <p className="text-[11px] text-noite-500">
             lista de{" "}
-            {new Date(roster.geradoEm).toLocaleTimeString("pt-BR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}{" "}
+{hora(roster.geradoEm)}{" "}
             · {roster.itens.length} ingressos
           </p>
         </div>
@@ -321,12 +315,7 @@ export function Portaria({
                     ? {
                         veredito: "ja_usado",
                         titulo: "JÁ UTILIZADO",
-                        detalhe: `${i.titular} — entrou às ${new Date(
-                          i.checkinEm,
-                        ).toLocaleTimeString("pt-BR", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}.`,
+                        detalhe: `${i.titular} — entrou às ${hora(i.checkinEm)}.`,
                         cor: "vermelho",
                         item: i,
                         codigo: i.codigo,

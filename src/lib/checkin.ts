@@ -1,3 +1,7 @@
+// A hora vem do fuso DA CASA, nao do relogio do aparelho: um
+// celular de portaria configurado errado mostraria "entrou as 02:42"
+// para quem entrou as 23:42, e o seguranca decidiria em cima disso.
+import { hora } from "./data";
 import { conferirPayload } from "./qr";
 import type { ResultadoCheckin, RosterItem } from "./types";
 
@@ -30,13 +34,6 @@ export interface Decisao {
   /** So o amarelo pergunta. Verde e vermelho sao definitivos. */
   permiteForcar: boolean;
   resultado: ResultadoCheckin;
-}
-
-function hora(iso: string): string {
-  return new Date(iso).toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 /**

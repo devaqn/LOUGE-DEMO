@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { autenticadoNoPainel, entrarNoPainel, sairDoPainel } from "@/lib/auth";
+import { dataCurta } from "@/lib/data";
 import { getDb } from "@/lib/db";
 import { limitar } from "@/lib/rate-limit";
 import { cancelarEEstornar, remarcar } from "@/lib/remarcacao";
@@ -253,7 +254,7 @@ export async function remarcarAction(
     const r = await remarcar(lido.data.origem, lido.data.destino);
     revalidarTudo();
 
-    const data = new Date(r.destino.inicio).toLocaleDateString("pt-BR");
+    const data = dataCurta(r.destino.inicio);
     const aviso =
       r.avisados > 0
         ? ` ${r.avisados} pessoa(s) avisadas por e-mail.`

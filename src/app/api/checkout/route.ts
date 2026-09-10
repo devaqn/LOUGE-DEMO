@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { concluirVenda } from "@/lib/emissao";
 import { criarPreferencia, explicarFalha, mercadoPagoConfigurado } from "@/lib/mercadopago";
 import { modoDemonstracao } from "@/components/site/TarjaDemonstracao";
+import { diaDoCalendario } from "@/lib/data";
 import { faltaConfigurar } from "@/lib/segredo";
 import { limitar, origem } from "@/lib/rate-limit";
 import { cpfValido } from "@/lib/utils";
@@ -27,11 +28,19 @@ const schema = z.object({
   aceite: z.literal(true, "É preciso aceitar os termos."),
 });
 
-function idade(nascimento: string, referencia: Date): number {
-  const n = new Date(nascimento);
-  let anos = referencia.getFullYear() - n.getFullYear();
-  const m = referencia.getMonth() - n.getMonth();
-  if (m < 0 || (m === 0 && referencia.getDate() < n.getDate())) anos--;
+/**
+ * Idade na data da festa.
+ *
+ * As duas datas entram como "AAAA-MM-DD" e sao comparadas como
+ * numeros -- nada de `new Date`, que traria o fuso do servidor para
+ * uma conta que e de calendario. Um dia de diferenca aqui barra
+ * quem faz 18 anos no dia do evento.
+ */
+function idade(nascimento: string, diaDoEvento: string): number {
+  const [aN, mN, dN] = nascimento.slice(0, 10).split("-").map(Number);
+  const [aE, mE, dE] = diaDoEvento.split("-").map(Number);
+  let anos = aE - aN;
+  if (mE < mN || (mE === mN && dE < dN)) anos--;
   return anos;
 }
 
@@ -124,7 +133,7 @@ export async function POST(request: Request) {
 
   // A casa e 18+. Barrar aqui evita a conversa constrangedora na
   // porta, com o ingresso ja pago.
-  if (idade(entrada.nascimento, new Date(evento.inicio)) < IDADE_MINIMA) {
+  if (idade(entrada.nascimento, diaDoCalendario(evento.inicio)) < IDADE_MINIMA) {
     return NextResponse.json(
       { erro: `A entrada é proibida para menores de ${IDADE_MINIMA} anos.` },
       { status: 403 },
@@ -235,11 +244,17 @@ export async function POST(request: Request) {
 /** A casa anuncia "condicoes especiais para aniversariantes".
  *  Vale a semana do evento, para os dois lados. */
 function ehAniversariante(nascimento: string, inicioEvento: string): boolean {
-  const n = new Date(nascimento);
-  const e = new Date(inicioEvento);
-  const aniversarioNesteAno = new Date(e.getFullYear(), n.getMonth(), n.getDate());
-  const dias = Math.abs(
-    (e.getTime() - aniversarioNesteAno.getTime()) / (24 * 60 * 60 * 1000),
-  );
-  return dias <= 7;
+  const [, mN, dN] = nascimento.slice(0, 10).split("-").map(Number);
+  const [aE, mE, dE] = diaDoCalendario(inicioEvento).split("-").map(Number);
+
+  // Datas em UTC puro dos dois lados: aqui so interessa a distancia
+  // em dias, e comparar sem fuso evita que o servidor entre na conta.
+  const aniversario = Date.UTC(aE, mN - 1, dN);
+  const festa = Date.UTC(aE, mE - 1, dE);
+  const dias = Math.abs(festa - aniversario) / 86_400_000;
+
+  // No fim de dezembro o aniversario cai no ano seguinte: 28/12 e
+  // 02/01 sao seis dias, nao trezentos e sessenta.
+  const virandoOAno = Math.min(dias, Math.abs(365 - dias));
+  return virandoOAno <= 7;
 }
