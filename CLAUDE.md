@@ -9,7 +9,7 @@ disser agora vale mais — e não invente fatos que não estejam nesta lista.
 
 ### Projeto — trabalhos e projetos em andamento
 - Portfolio pessoal (repo meuportifolio) e React com TypeScript, Vite, Tailwind, shadcn/ui e animacoes GSAP ScrollTrigger
-- Publica no Netlify: portfoliodevaqn.netlify.app (portfolio), devaqncurriculo.netlify.app (curriculo) e centraldecontatodevaqn.netlify.app
+- Publica no Netlify: devaqn.site (portfolio), devaqncurriculo.netlify.app (curriculo) e centraldecontatodevaqn.netlify.app
 - Publica utilitarios open-source em TypeScript no GitHub, focados no mercado brasileiro (CPF, CNPJ, Pix, EAN-13)
 - Desenvolve e expande o ecossistema Severus Barber, incluindo o app mobile Flutter, o site cliente em Next.js e o painel web staff em Flutter Web.
 - Desenvolve um e-commerce de tabacaria utilizando Next.js, Supabase, Tailwind e Mercado Pago (Checkout Pro).
