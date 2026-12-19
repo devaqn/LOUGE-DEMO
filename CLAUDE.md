@@ -32,7 +32,7 @@ disser agora vale mais — e não invente fatos que não estejam nesta lista.
 ### Pessoal — contexto pessoal duradouro (onde mora, formação, família)
 - Organiza os repositorios em Desktop/todos projetos git, agrupados por dominio: produtos-whatsapp, saas-gestao, agendamento-servicos, food-delivery, sites-clientes, portfolios-pessoais, ferramentas-dev, estudos-senai, experimentos
 - Formacao: Tecnico em Analise e Desenvolvimento de Sistemas pelo SENAI-PE (jun/2024 a dez/2025) e Bacharelado em ADS na UNIFBV, em andamento
-- Nome completo Pedro Miguel Aquino Costa Gomes, de Recife-PE. Contato: pedromiguelaqn@gmail.com, WhatsApp (81) 99819-1625, github.com/devaqn, linkedin.com/in/pedro-miguel
+- Nome completo Pedro Miguel Aquino Costa Gomes, de Recife-PE. Contato: pedromiguelaqn@gmail.com, WhatsApp (81) 99779-6004, github.com/devaqn, linkedin.com/in/pedro-miguel
 - Atende pequenos negocios locais brasileiros: barbearia, restaurante, tabacaria, consultorio, academia
 
 ### Decisao — decisões já tomadas e suas razões
